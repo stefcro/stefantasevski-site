@@ -1,0 +1,26 @@
+---
+layout: base.njk
+title: "Thanks, I've got your request"
+description: "Your audit request has been received. I'll get back to you by email."
+permalink: /thank-you/
+noindex: true
+eleventyExcludeFromCollections: true
+ogTitle: "Thanks for your request"
+---
+<section class="aiv-thanks">
+  <span class="ty-ic" aria-hidden="true">✓</span>
+  <h1>Thanks, I've got your request</h1>
+  <p>I'll look at your site and get back to you by email. Keep an eye on your inbox, and check spam just in case.</p>
+  <div class="ty-row">
+    <a class="btn" href="/ai-visibility-tool/">Back to the AI check <svg><use href="#arr"/></svg></a>
+    <a class="btn ghost-l" href="/blog/">Read the blog</a>
+  </div>
+</section>
+<style>
+.aiv-thanks{max-width:640px;margin:0 auto;padding:90px 0 110px;text-align:center}
+.ty-ic{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--accent);font-size:30px;font-weight:800}
+.aiv-thanks h1{font-family:var(--display);font-weight:900;font-size:clamp(34px,5vw,56px);letter-spacing:-.03em;line-height:1;text-transform:uppercase;margin:24px 0 14px}
+.aiv-thanks p{color:var(--ink-2);font-size:18px}
+.ty-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.ghost-l{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+</style>

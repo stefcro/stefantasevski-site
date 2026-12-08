@@ -1,0 +1,25 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+# Stefan Tasevski
+
+> {{ site.description | safe }}
+
+Stefan Tasevski is an SEO and AEO (answer engine optimization) specialist. This site has his case studies, his blog on SEO and AI search, and a free AI visibility checker.
+
+## Main pages
+
+- [Home]({{ site.url }}/): Experience, expertise and results
+- [Case studies]({{ site.url }}/case-studies/): SEO and AEO results for eCommerce brands
+- [Blog]({{ site.url }}/blog/): Articles on SEO, AI search and content strategy
+- [AI visibility checker]({{ site.url }}/ai-visibility-tool/): Free tool that scores how visible a website is to ChatGPT, Claude, Perplexity and Google AI
+
+## Blog posts
+{% for p in collections.posts %}
+- [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
+{%- endfor %}
+
+## Contact
+
+- [LinkedIn]({{ site.linkedin }})

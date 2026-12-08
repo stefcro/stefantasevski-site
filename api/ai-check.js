@@ -32,14 +32,14 @@ async function assertPublicHost(hostname) {
 }
 
 // Fetch with manual redirects (each hop re-checked), timeout and size cap.
-async function safeFetch(url, { hops = 4, timeout = 7000 } = {}) {
+async function safeFetch(url, { hops = 4, timeout = 7000, ua = UA } = {}) {
   let current = new URL(url);
   for (let i = 0; i <= hops; i++) {
     if (!/^https?:$/.test(current.protocol) || (current.port && !["80", "443"].includes(current.port))) throw new Error("Blocked URL");
     await assertPublicHost(current.hostname);
     const res = await fetch(current, {
       redirect: "manual",
-      headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8" },
+      headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8" },
       signal: AbortSignal.timeout(timeout),
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -126,7 +126,8 @@ function schemaTypes(html) {
 }
 
 // ---------- scoring ----------
-const SEARCH_BOTS = [["OAI-SearchBot", "ChatGPT search"], ["PerplexityBot", "Perplexity"], ["Claude-SearchBot", "Claude search"]];
+const SEARCH_BOTS = [["OAI-SearchBot", "ChatGPT search"], ["PerplexityBot", "Perplexity"], ["Claude-SearchBot", "Claude search"], ["Googlebot", "Google Search & AI Overviews"], ["Bingbot", "Bing & ChatGPT search"]];
+export const MAX_AUTO = 92; // the last 8 points need a manual review of real AI answers
 const TRAINING_BOTS = [["GPTBot", "OpenAI training"], ["ClaudeBot", "Anthropic training"], ["Google-Extended", "Gemini"], ["Applebot-Extended", "Apple Intelligence"]];
 const ENTITY_TYPES = ["Organization", "Corporation", "LocalBusiness", "Person", "WebSite", "Store", "OnlineStore", "ProfessionalService", "NewsMediaOrganization"];
 const CONTENT_TYPES = ["FAQPage", "Article", "BlogPosting", "NewsArticle", "Product", "BreadcrumbList", "Service", "HowTo", "Review", "AggregateRating", "Offer", "ItemList", "VideoObject", "Recipe", "Event", "SoftwareApplication"];
@@ -151,100 +152,154 @@ async function analyse(input) {
 
   const finalUrl = new URL(home.url);
   const origin = finalUrl.origin;
-  const [robotsRes, llmsRes] = await Promise.all([
+  const BOT_UAS = [
+    ["OAI-SearchBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)"],
+    ["GPTBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.1; +https://openai.com/gptbot)"],
+    ["PerplexityBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"],
+    ["ClaudeBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)"],
+  ];
+  const [robotsRes, llmsRes, ...botRes] = await Promise.all([
     tryFetch(`${origin}/robots.txt`, { timeout: 5000 }),
     tryFetch(`${origin}/llms.txt`, { timeout: 5000 }),
+    ...BOT_UAS.map(([, ua]) => tryFetch(`${origin}/`, { timeout: 5000, ua, hops: 2 })),
   ]);
   const robotsOk = robotsRes && robotsRes.status === 200 && !/^\s*</.test(robotsRes.text);
   const robots = parseRobots(robotsOk ? robotsRes.text : "");
 
   const sitemapUrl = robots.sitemaps[0] || `${origin}/sitemap.xml`;
-  const smRes = await tryFetch(sitemapUrl, { timeout: 5000 });
+  let smRes = await tryFetch(sitemapUrl, { timeout: 5000 });
   const sitemapOk = smRes && smRes.status === 200 && /<(urlset|sitemapindex)\b/i.test(smRes.text);
+  // Sample one inner page from the sitemap (follow one level of sitemap index)
+  let innerUrl = null;
+  if (sitemapOk) {
+    const locs = (text) => [...text.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/gi)].map((m) => decode(m[1]));
+    let urls = locs(smRes.text);
+    if (/<sitemapindex\b/i.test(smRes.text) && urls.length) {
+      const child = await tryFetch(urls.find((u) => !/image|video|news/i.test(u)) || urls[0], { timeout: 5000 });
+      urls = child && child.status === 200 ? locs(child.text) : [];
+    }
+    const sameHost = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, "") === finalUrl.hostname.replace(/^www\./, "") && x.pathname.length > 1; } catch { return false; } };
+    innerUrl = urls.find(sameHost) || null;
+  }
+  const inner = innerUrl ? await tryFetch(innerUrl, { timeout: 6000 }) : null;
 
   const html = home.status < 400 ? home.text : "";
   const checks = [];
+  const statusOk = home.status >= 200 && home.status < 300;
 
-  // 1. AI crawler access (25)
+  // 1. AI and search crawlers in robots.txt (20)
   const blockedSearch = SEARCH_BOTS.filter(([b]) => robotsOk && botBlocked(robots, b));
   const blockedTrain = TRAINING_BOTS.filter(([b]) => robotsOk && botBlocked(robots, b));
   const robotsDown = robotsRes && robotsRes.status >= 500;
-  let crawlPts = 25 - blockedSearch.length * 5 - blockedTrain.length * 2.5;
+  let crawlPts = 20 - blockedSearch.length * 3 - blockedTrain.length * 1.25;
   if (robotsDown) crawlPts = 0;
-  const bots = [...SEARCH_BOTS, ...TRAINING_BOTS].map(([b, name]) => ({ bot: b, name, search: SEARCH_BOTS.some(([s]) => s === b), blocked: robotsDown || (robotsOk && botBlocked(robots, b)) }));
-  checks.push(check("crawlers", "AI crawlers allowed in robots.txt", 25, crawlPts,
+  checks.push(check("crawlers", "AI and search crawlers allowed in robots.txt", 20, crawlPts,
     robotsDown ? `robots.txt returns an error (${robotsRes.status}), so crawlers may treat the whole site as blocked.`
       : !robotsOk ? "No robots.txt found, so all crawlers are allowed by default."
-      : blockedSearch.length + blockedTrain.length === 0 ? "All the AI crawlers we check for can reach your homepage."
+      : blockedSearch.length + blockedTrain.length === 0 ? "All 9 crawlers we check for can reach your homepage."
       : `Blocked: ${[...blockedSearch, ...blockedTrain].map(([b]) => b).join(", ")}.`,
     robotsDown ? "Make robots.txt return a 200 (or a 404). A 5xx error tells crawlers to stay away."
-      : blockedSearch.length ? `Unblock ${blockedSearch.map(([b]) => b).join(", ")} in robots.txt. These bots fetch pages for AI answers, so blocking them keeps you out of those answers.`
+      : blockedSearch.length ? `Unblock ${blockedSearch.map(([b]) => b).join(", ")} in robots.txt. These crawlers feed search results and AI answers (ChatGPT search leans on Bing's index), so blocking them keeps you out.`
       : "Blocking training bots is a business choice, but each one you block is a model that learns less about your brand. Review whether that's intentional."));
 
-  // 2. Indexable homepage (10)
-  const metaRobots = (findMeta(html, "name", "robots") && attr(findMeta(html, "name", "robots"), "content")) || "";
-  const xRobots = home.headers.get("x-robots-tag") || "";
-  const noindex = /noindex|none/i.test(metaRobots + " " + xRobots);
-  const statusOk = home.status >= 200 && home.status < 300;
-  checks.push(check("indexable", "Homepage loads and can be indexed", 10, statusOk && !noindex ? 10 : 0,
-    !statusOk ? `The homepage returned HTTP ${home.status} to our check.` : noindex ? "The homepage has a noindex directive." : `HTTP ${home.status}, no noindex.`,
-    !statusOk ? "Make sure the homepage returns 200 to bots. Some firewalls block crawlers, which also blocks AI search." : "Remove the noindex directive from the homepage."));
+  // 2. Firewall test: does the server refuse requests that identify as AI bots? (10)
+  const refused = (r) => !r || [401, 403, 406, 429, 503].includes(r.status) || (r.status >= 400 && r.status !== 404) ||
+    /<title>\s*(just a moment|attention required|access denied|captcha)/i.test(r.text || "");
+  const fwBlocked = statusOk ? BOT_UAS.filter((_, i) => refused(botRes[i])).map(([b]) => b) : [];
+  const fwPts = statusOk ? 10 - fwBlocked.length * 2.5 : 0;
+  checks.push(check("firewall", "Firewall lets AI bots through", 10, fwPts,
+    !statusOk ? "We couldn't load the homepage, so we couldn't run this test."
+      : fwBlocked.length ? `Your server refused requests that identify as ${fwBlocked.join(", ")}, while a normal request worked.`
+      : "Requests identifying as OAI-SearchBot, GPTBot, PerplexityBot and ClaudeBot all got through.",
+    !statusOk ? "Fix homepage access first." : "Check your CDN or firewall bot settings (on Cloudflare: Security, then Bots, and the AI crawler setting). robots.txt doesn't matter if the firewall blocks bots first. Real bots are verified by IP, so confirm in your server logs."));
 
-  // 3. Content without JavaScript (15)
+  // 3. Indexable homepage and snippet controls (10)
+  const directives = (s) => s.toLowerCase().split(/[,\s]+/).filter(Boolean);
+  const metaRobots = (findMeta(html, "name", "robots") && attr(findMeta(html, "name", "robots"), "content")) || "";
+  const gbot = (findMeta(html, "name", "googlebot") && attr(findMeta(html, "name", "googlebot"), "content")) || "";
+  const xRobots = home.headers.get("x-robots-tag") || "";
+  const dirs = directives(`${metaRobots},${gbot},${xRobots}`);
+  const noindex = dirs.includes("noindex") || dirs.includes("none");
+  const nosnippet = dirs.includes("nosnippet") || dirs.includes("max-snippet:0");
+  checks.push(check("indexable", "Homepage indexable, snippets allowed", 10, !statusOk || noindex ? 0 : nosnippet ? 4 : 10,
+    !statusOk ? `The homepage returned HTTP ${home.status} to our check.` : noindex ? "The homepage has a noindex directive." : nosnippet ? "The page is indexable but has nosnippet or max-snippet:0." : `HTTP ${home.status}, indexable, snippets allowed.`,
+    !statusOk ? "Make sure the homepage returns 200 to bots." : noindex ? "Remove the noindex directive from the homepage." : "nosnippet and max-snippet:0 stop Google from using your text in AI Overviews and AI Mode. Remove them unless you mean to opt out."));
+
+  // 4. Content without JavaScript (12)
   const text = visibleText(html);
   const words = text ? text.split(" ").length : 0;
-  checks.push(check("html-content", "Content readable without JavaScript", 15, words >= 250 ? 15 : words >= 80 ? 8 : 0,
-    `${words} words of text in the raw HTML.`,
-    "Most AI crawlers don't run JavaScript. Render the main content on the server (SSR or static HTML) so it's in the page source."));
+  checks.push(check("html-content", "Content readable without JavaScript", 12, words >= 300 ? 12 : words >= 150 ? 8 : words >= 60 ? 4 : 0,
+    `${words} words of text in the raw HTML of the homepage.`,
+    words >= 150 ? "Your homepage is light on text in the HTML. AI systems need enough copy to understand what you do and for whom." : "Most AI crawlers don't run JavaScript. Render the main content on the server (SSR or static HTML) so it's in the page source."));
 
-  // 4. Structured data (15)
+  // 5. Structured data (12)
   const sd = schemaTypes(html);
   const hasEntity = sd.types.some((t) => ENTITY_TYPES.includes(t));
   const hasContent = sd.types.some((t) => CONTENT_TYPES.includes(t));
-  checks.push(check("schema", "Structured data (schema.org)", 15, (sd.types.length ? 5 : 0) + (hasEntity ? 5 : 0) + (hasContent ? 5 : 0),
-    sd.types.length ? `Found: ${sd.types.slice(0, 8).join(", ")}${sd.invalid ? ` (${sd.invalid} JSON-LD block${sd.invalid > 1 ? "s" : ""} failed to parse)` : ""}.` : "No structured data found on the homepage.",
+  const hasSameAs = /"sameAs"\s*:/.test(html);
+  checks.push(check("schema", "Structured data (schema.org)", 12, (sd.types.length && !sd.invalid ? 3 : sd.types.length ? 1 : 0) + (hasEntity ? 3 : 0) + (hasSameAs ? 3 : 0) + (hasContent ? 3 : 0),
+    sd.types.length ? `Found: ${sd.types.slice(0, 8).join(", ")}${hasSameAs ? ", with sameAs links" : ", no sameAs links"}${sd.invalid ? `. ${sd.invalid} JSON-LD block${sd.invalid > 1 ? "s" : ""} failed to parse` : ""}.` : "No structured data found on the homepage.",
     !sd.types.length ? "Add JSON-LD with Organization (name, logo, sameAs links) and WebSite. It tells AI systems who you are."
+      : sd.invalid ? "Fix the JSON-LD that doesn't parse. Broken schema is ignored."
       : !hasEntity ? "Add an Organization (or LocalBusiness / Person) block with your name, logo and sameAs profile links."
+      : !hasSameAs ? "Add sameAs links (LinkedIn, Wikipedia, Crunchbase, social profiles) to your Organization schema. They connect your site to your brand entity."
       : "Add schema that describes your content too: Article, Product, Service, FAQPage or BreadcrumbList."));
 
-  // 5. llms.txt (5)
-  const llmsOk = llmsRes && llmsRes.status === 200 && !/^\s*</.test(llmsRes.text) && llmsRes.text.trim().length > 20;
-  checks.push(check("llms", "llms.txt file", 5, llmsOk ? 5 : 0,
-    llmsOk ? "Found /llms.txt." : "No /llms.txt found.",
-    "Add a short /llms.txt in Markdown: who you are, what you offer and links to your key pages. Support is still limited, but it's cheap to add."));
+  // 6. Inner page sample (5)
+  let innerPts = 0, innerDetail = "No sitemap, so we couldn't sample an inner page.";
+  if (innerUrl && !inner) innerDetail = `We couldn't load ${innerUrl}.`;
+  if (inner) {
+    const ih = inner.status < 400 ? inner.text : "";
+    const iDirs = directives(`${(findMeta(ih, "name", "robots") && attr(findMeta(ih, "name", "robots"), "content")) || ""},${inner.headers.get("x-robots-tag") || ""}`);
+    const iOk = inner.status >= 200 && inner.status < 300 && !iDirs.includes("noindex") && !iDirs.includes("none");
+    const iWords = (visibleText(ih).split(" ").filter(Boolean)).length;
+    const iSchema = schemaTypes(ih).types.length > 0;
+    innerPts = (iOk ? 2 : 0) + (iOk && iWords >= 250 ? 2 : 0) + (iOk && iSchema ? 1 : 0);
+    innerDetail = `Sampled ${new URL(inner.url).pathname}: HTTP ${inner.status}${iOk ? "" : " or noindex"}, ${iWords} words, ${iSchema ? "has" : "no"} structured data.`;
+  }
+  checks.push(check("inner", "Inner page sample", 5, innerPts, innerDetail,
+    "Your inner pages matter as much as the homepage. Make sure pages in your sitemap are indexable, have real text in the HTML and carry schema."));
 
-  // 6. Sitemap (10)
-  checks.push(check("sitemap", "XML sitemap", 10, sitemapOk ? (robots.sitemaps.length ? 10 : 7) : 0,
+  // 7. Sitemap (6)
+  checks.push(check("sitemap", "XML sitemap", 6, sitemapOk ? (robots.sitemaps.length ? 6 : 4) : 0,
     sitemapOk ? (robots.sitemaps.length ? "Sitemap found and listed in robots.txt." : "Sitemap found at /sitemap.xml, but not listed in robots.txt.") : "No XML sitemap found.",
     sitemapOk ? "Add a Sitemap: line to robots.txt so every crawler finds it." : "Publish an XML sitemap and reference it in robots.txt."));
 
-  // 7. Title and description (10)
+  // 8. Title and description (6)
   const title = decode(((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "").replace(/\s+/g, " ").trim());
   const descTag = findMeta(html, "name", "description");
   const desc = descTag ? (attr(descTag, "content") || "").trim() : "";
   const titleOk = title.length >= 10 && title.length <= 65, descOk = desc.length >= 50 && desc.length <= 170;
-  checks.push(check("meta", "Title and meta description", 10, (titleOk ? 5 : title ? 2 : 0) + (descOk ? 5 : desc ? 2 : 0),
+  checks.push(check("meta", "Title and meta description", 6, (titleOk ? 3 : title ? 1 : 0) + (descOk ? 3 : desc ? 1 : 0),
     `Title: ${title ? `${title.length} characters` : "missing"}. Description: ${desc ? `${desc.length} characters` : "missing"}.`,
     "Keep the title around 10–65 characters and the description around 50–170, both saying clearly what you do and for whom."));
 
-  // 8. Headings (5)
+  // 9. Headings (4)
   const h1 = (html.match(/<h1\b/gi) || []).length, h2 = (html.match(/<h2\b/gi) || []).length;
-  checks.push(check("headings", "Heading structure", 5, (h1 === 1 ? 3 : h1 > 1 ? 1 : 0) + (h2 ? 2 : 0),
+  checks.push(check("headings", "Heading structure", 4, (h1 === 1 ? 2 : h1 > 1 ? 1 : 0) + (h2 >= 2 ? 2 : h2 ? 1 : 0),
     `${h1} H1 and ${h2} H2 heading${h2 === 1 ? "" : "s"} on the homepage.`,
     "Use one H1 that names what you do, and H2s for each section. Clear headings make it easier for AI to pull answers from a page."));
 
-  // 9. Canonical (5)
+  // 10. Canonical (4)
   const canonTag = (html.match(/<link\b[^>]*>/gi) || []).find((t) => /\brel\s*=\s*["']?canonical/i.test(t));
   const canon = canonTag ? attr(canonTag, "href") : null;
   let canonHostOk = false;
   try { canonHostOk = canon && new URL(canon, origin).hostname.replace(/^www\./, "") === finalUrl.hostname.replace(/^www\./, ""); } catch {}
-  checks.push(check("canonical", "Canonical tag", 5, canonHostOk ? 5 : canon ? 2 : 0,
+  checks.push(check("canonical", "Canonical tag", 4, canonHostOk ? 4 : canon ? 1 : 0,
     canon ? `Canonical: ${canon}` : "No canonical tag on the homepage.",
     canon ? "The canonical points to a different domain. Check that's intended." : "Add a self-referencing canonical tag so crawlers know the preferred URL."));
 
+  // 11. llms.txt (3)
+  const llmsOk = llmsRes && llmsRes.status === 200 && !/^\s*</.test(llmsRes.text) && /^#\s+\S/m.test(llmsRes.text);
+  checks.push(check("llms", "llms.txt file", 3, llmsOk ? 3 : 0,
+    llmsOk ? "Found /llms.txt in Markdown format." : "No valid /llms.txt found (it should be Markdown starting with a # title).",
+    "Add a short /llms.txt in Markdown: who you are, what you offer and links to your key pages. Support is still limited, but it's cheap to add."));
+
+  const bots = [...SEARCH_BOTS, ...TRAINING_BOTS].map(([b, name]) => ({ bot: b, name, search: SEARCH_BOTS.some(([s]) => s === b),
+    blocked: robotsDown || (robotsOk && botBlocked(robots, b)) || fwBlocked.includes(b), via: fwBlocked.includes(b) ? "firewall" : (robotsOk && botBlocked(robots, b)) ? "robots.txt" : null }));
   const score = Math.round(checks.reduce((s, c) => s + c.points, 0));
   const fixes = checks.filter((c) => c.fix).sort((a, b) => (b.max - b.points) - (a.max - a.points)).map((c) => c.id);
-  return { domain: finalUrl.hostname, url: finalUrl.toString(), score, checks, fixes, bots, checkedAt: new Date().toISOString() };
+  return { domain: finalUrl.hostname, url: finalUrl.toString(), score, maxAuto: MAX_AUTO, checks, fixes, bots, checkedAt: new Date().toISOString() };
 }
 
 export default async function handler(req, res) {
@@ -255,7 +310,7 @@ export default async function handler(req, res) {
     const result = await analyse(req.query.url);
     const country = req.headers["x-vercel-ip-country"] || "unknown";
     await Promise.all([notify({
-      subject: `AI check: ${result.domain} scored ${result.score}/100`,
+      subject: `AI check: ${result.domain} scored ${result.score}/100 (max ${MAX_AUTO})`,
       rows: [["Domain", result.domain], ["Score", `${result.score}/100`], ["Country", country], ["Top fix", (result.checks.find((c) => c.id === result.fixes[0]) || {}).label || "none"], ["Time", result.checkedAt], ["Re-run", `https://stefantasevski.com/ai-visibility-tool/?d=${encodeURIComponent(result.domain)}`]],
     }), pipeline([
       ["LPUSH", "ai:checks", JSON.stringify({ domain: result.domain, score: result.score, country: req.headers["x-vercel-ip-country"] || null, ts: result.checkedAt })],

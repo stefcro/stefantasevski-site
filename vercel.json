@@ -55,5 +55,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/ai-check.js": {
+      "maxDuration": 30
+    }
+  }
 }

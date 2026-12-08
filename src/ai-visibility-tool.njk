@@ -10,7 +10,7 @@ ogByline: "SEO & AEO Lead"
 ogMetric: "/100"
 ogMetricLabel: "How visible is your site to ChatGPT, Claude, Perplexity and Google AI?"
 ctaTitle: "Want help fixing your score?"
-schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"AI Visibility Checker","url":"https://stefantasevski.com/ai-visibility-tool/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"Stefan Tasevski","url":"https://stefantasevski.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the AI visibility checker test?","acceptedAnswer":{"@type":"Answer","text":"It checks whether AI crawlers like OAI-SearchBot, PerplexityBot, Claude-SearchBot and GPTBot are allowed in robots.txt, whether your homepage can be indexed, whether the content is in the HTML without JavaScript, structured data, llms.txt, your XML sitemap, title and description, headings and the canonical tag."}},{"@type":"Question","name":"Does a high score mean I will be cited by ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"No. The score shows whether AI systems can reach and read your site. Getting cited also depends on your content, your authority and how often other sites mention your brand."}},{"@type":"Question","name":"What data do you store?","acceptedAnswer":{"@type":"Answer","text":"The domain you check, its score, the time and your country. If you ask for the full report, your email. IP addresses are not stored."}}]}]}'
+schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"AI Visibility Checker","url":"https://stefantasevski.com/ai-visibility-tool/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"creator":{"@type":"Person","name":"Stefan Tasevski","url":"https://stefantasevski.com/"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does the AI visibility checker test?","acceptedAnswer":{"@type":"Answer","text":"It checks whether 9 AI and search crawlers are allowed in robots.txt, whether your firewall lets AI bots through, whether your homepage can be indexed and shown in AI Overviews, whether the content is in the HTML without JavaScript, structured data, a sample inner page, your XML sitemap, title and description, headings, the canonical tag and llms.txt. The automated maximum is 92. The last 8 points come from a manual review of how AI answers describe your brand."}},{"@type":"Question","name":"Does a high score mean I will be cited by ChatGPT?","acceptedAnswer":{"@type":"Answer","text":"No. The score shows whether AI systems can reach and read your site. Getting cited also depends on your content, your authority and how often other sites mention your brand."}},{"@type":"Question","name":"What data do you store?","acceptedAnswer":{"@type":"Answer","text":"The domain you check, its score, the time and your country. If you ask for the full report, your email. IP addresses are not stored."}}]}]}'
 ---
 <style>
 .aiv{padding:40px 0 80px}
@@ -48,6 +48,10 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
 .aiv-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .aiv-actions .btn{font-size:14px;padding:10px 16px}
 .aiv-actions .ghost2{background:#262626}
+.aiv-cap{margin-top:10px;font-size:13px;color:#a3a3a3;max-width:290px}
+.aiv-row.manual .ic{background:#0d0d0d;color:var(--accent);font-size:11px}
+.aiv-row.manual .md{font-size:14.5px;color:var(--ink-2);margin-top:3px}
+.aiv-review{margin-top:10px;font-size:14px;padding:9px 16px;background:var(--accent);color:var(--ink)}
 .aiv-vs{margin-top:18px;width:100%;font-size:14px;color:#cfcfcf;border-top:1px solid var(--dark-line);padding-top:14px;display:none}
 .aiv-vs b{color:var(--accent)}
 .aiv-h3{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em;margin-bottom:14px}
@@ -80,7 +84,7 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
 .aiv-gate input[type=email]{flex:1;min-width:200px;border:1px solid var(--dark-line);background:#1a1a1a;color:#fff;border-radius:99px;padding:12px 18px;font:500 15px var(--body);outline:0}
 .aiv-gate .btn{background:var(--accent);color:var(--ink)}
 .aiv-gate label{display:flex;gap:8px;align-items:center;font-size:14px;color:#cfcfcf;margin-top:12px;cursor:pointer}
-.aiv-gate .note{font-size:12.5px;color:#8a8a86;margin-top:10px}
+.aiv-gate .aiv-note{font-size:12.5px;color:#8a8a86;margin-top:10px}
 .aiv-mid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 .aiv-info{max-width:780px;margin:80px auto 0}
 .aiv-info h2{font-family:var(--display);font-size:30px;letter-spacing:-.02em;margin:36px 0 12px}
@@ -88,6 +92,25 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
 .aiv-info ul{padding-left:20px;margin:10px 0}
 .aiv-info li{margin:6px 0}
 .aiv-info a{text-decoration:underline}
+.aiv-audit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:36px;align-items:start;background:var(--dark);color:#fff;border-radius:var(--r);padding:clamp(24px,4vw,48px);margin-top:56px;scroll-margin-top:90px}
+.aiv-audit h2{font-family:var(--display);font-weight:900;font-size:clamp(30px,4vw,48px);letter-spacing:-.03em;line-height:1;text-transform:uppercase;margin:18px 0 12px}
+.aiv-audit-copy p{color:#bdbdbd;font-size:16.5px}
+.aiv-audit .aiv-kicker{background:#1f1f1f;color:#fff;box-shadow:none}
+.aiv-audit-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.aiv-audit-form label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;color:#cfcfcf}
+.aiv-audit-form .full{grid-column:1/-1}
+.aiv-audit-form input,.aiv-audit-form select,.aiv-audit-form textarea{background:#1a1a1a;border:1px solid var(--dark-line);color:#fff;border-radius:12px;padding:12px 14px;font:500 15px var(--body);outline:0;width:100%}
+.aiv-audit-form input:focus,.aiv-audit-form select:focus,.aiv-audit-form textarea:focus{border-color:var(--accent)}
+.aiv-audit-form .opt{color:#8a8a86;font-weight:400}
+.aiv-audit-form .btn{background:var(--accent);color:var(--ink)}
+.aiv-audit-form .btn[disabled]{opacity:.6;cursor:wait}
+.aiv-audit-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.aiv-audit-foot .aiv-err{margin:0;min-height:0;color:#fda4af}
+.aiv-audit-form .aiv-note{font-size:12.5px;color:#8a8a86}
+.aiv-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.aiv-hero-alt{display:inline-block;margin-top:14px;font-size:14.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){.aiv-audit{grid-template-columns:1fr;gap:20px}}
+@media (max-width:560px){.aiv-audit-form{grid-template-columns:1fr}}
 @media (max-width:900px){.aiv-top,.aiv-mid{grid-template-columns:1fr}}
 @media (max-width:560px){
   .aiv-form{flex-direction:column;border-radius:22px}
@@ -109,12 +132,14 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
       <button class="btn" id="aivBtn" type="submit">Check my site <svg><use href="#arr"/></svg></button>
     </form>
     <div class="aiv-err" id="aivErr" role="alert"></div>
+    <a class="aiv-hero-alt" href="#audit">Or request a technical SEO audit</a>
     <div class="aiv-bots-hint" aria-hidden="true"><span>OAI-SearchBot</span><span>GPTBot</span><span>ClaudeBot</span><span>PerplexityBot</span><span>Google-Extended</span></div>
     <ul class="aiv-steps" id="aivSteps">
       <li>Loading your homepage</li>
-      <li>Reading robots.txt for 7 AI crawlers</li>
+      <li>Reading robots.txt for 9 crawlers</li>
+      <li>Testing your firewall with AI bot requests</li>
       <li>Looking for structured data and llms.txt</li>
-      <li>Checking your sitemap</li>
+      <li>Sampling a page from your sitemap</li>
       <li>Scoring</li>
     </ul>
   </div>
@@ -123,11 +148,12 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
     <div class="aiv-top">
       <div class="aiv-card aiv-dark aiv-score">
         <div class="aiv-ring">
-          <svg width="210" height="210" viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" stroke="#2a2a2a" stroke-width="14"/><circle id="aivArc" cx="105" cy="105" r="92" fill="none" stroke="#c8f169" stroke-width="14" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/></svg>
+          <svg width="210" height="210" viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" stroke="#2a2a2a" stroke-width="14"/><circle cx="105" cy="105" r="92" fill="none" stroke="#c8f169" stroke-opacity=".18" stroke-width="14" stroke-dasharray="0 533 45 0"><title>Last 8 points: manual review</title></circle><circle id="aivArc" cx="105" cy="105" r="92" fill="none" stroke="#c8f169" stroke-width="14" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="578" style="transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)"/></svg>
           <div class="num"><span id="aivNum">0</span><small>out of 100</small></div>
         </div>
         <div class="aiv-band" id="aivBand"></div>
         <div class="aiv-domain" id="aivDomain"></div>
+        <div class="aiv-cap" id="aivCap"></div>
         <div class="aiv-actions">
           <a class="btn" id="aivShare" target="_blank" rel="noopener" style="background:var(--accent);color:var(--ink)">Share on LinkedIn</a>
           <button class="btn ghost2" id="aivCopy" type="button">Copy result</button>
@@ -136,7 +162,7 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
         <div class="aiv-vs" id="aivVs"></div>
       </div>
       <div class="aiv-card">
-        <div class="aiv-h3">Your top 3 fixes</div>
+        <div class="aiv-h3">Your top fixes</div>
         <div id="aivFixes"></div>
       </div>
     </div>
@@ -159,21 +185,52 @@ schemaJson: '{"@context":"https://schema.org","@graph":[{"@type":"WebApplication
           </form>
           <label><input type="checkbox" id="aivHelp"> I'd like Stefan to look at my results</label>
           <div class="aiv-err" id="aivLeadErr" style="min-height:0"></div>
-          <div class="note">I store your email, your domain and its score so I can follow up. No spam, no newsletter you didn't ask for.</div>
+          <div class="aiv-note">I store your email, your domain and its score so I can follow up. No spam, no newsletter you didn't ask for.</div>
         </div>
       </div>
     </div>
+  </div>
+
+
+  <div class="aiv-audit" id="audit">
+    <div class="aiv-audit-copy">
+      <span class="aiv-kicker"><b>Free</b> request</span>
+      <h2>Want the full picture?</h2>
+      <p>Request a technical SEO audit or a manual review of the last 8 points: how ChatGPT, Perplexity and Google's AI talk about your brand. Fill in the form and I'll get back to you by email.</p>
+    </div>
+    <form id="aivAudit" class="aiv-audit-form" novalidate>
+      <label>Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Website<input name="website" id="auWebsite" inputmode="url" placeholder="yourwebsite.com" required></label>
+      <label>What do you need?
+        <select name="type" id="auType">
+          <option value="audit">Technical SEO audit</option>
+          <option value="review">AI visibility review (last 8 points)</option>
+          <option value="both">Both</option>
+        </select>
+      </label>
+      <label class="full"><span>Anything I should know? <span class="opt">(optional)</span></span><textarea name="message" rows="3" maxlength="2000" placeholder="Goals, problems you've noticed, deadlines..."></textarea></label>
+      <input type="text" name="company_url" tabindex="-1" autocomplete="off" class="aiv-hp" aria-hidden="true">
+      <div class="full aiv-audit-foot">
+        <button class="btn" type="submit" id="auBtn">Send request <svg><use href="#arr"/></svg></button>
+        <span class="aiv-err" id="auErr" role="alert"></span>
+      </div>
+      <p class="full aiv-note">I only use your details to reply to this request.</p>
+    </form>
   </div>
 
   <div class="aiv-info">
     <h2>What this tool checks</h2>
     <p>I built this because most AI visibility problems I find in audits are basic and easy to fix. A site blocks a search bot by accident, or the content only appears after JavaScript runs. Here's what the score is made of:</p>
     <ul>
-      <li><strong>AI crawlers in robots.txt (25 points).</strong> OAI-SearchBot, PerplexityBot and Claude-SearchBot fetch pages for live answers, so blocking them costs the most. GPTBot, ClaudeBot, Google-Extended and Applebot-Extended are training crawlers.</li>
-      <li><strong>Content without JavaScript (15).</strong> Most AI crawlers don't run JavaScript, so your text needs to be in the HTML.</li>
-      <li><strong>Structured data (15).</strong> Organization or Person schema says who you are. Article, Product, Service or FAQ schema says what the page is.</li>
-      <li><strong>Indexable homepage (10), sitemap (10), title and description (10).</strong> The basics that both Google and AI search rely on.</li>
-      <li><strong>Headings (5), canonical tag (5) and llms.txt (5).</strong> Smaller signals. llms.txt support is still limited, so it carries the least weight.</li>
+      <li><strong>Crawlers in robots.txt (20 points).</strong> OAI-SearchBot, PerplexityBot, Claude-SearchBot, Googlebot and Bingbot feed live answers and search, so blocking them costs the most. GPTBot, ClaudeBot, Google-Extended and Applebot-Extended are training crawlers.</li>
+      <li><strong>Firewall test (10).</strong> We request your homepage as OAI-SearchBot, GPTBot, PerplexityBot and ClaudeBot. Many CDNs block AI bots by default, and then robots.txt doesn't matter.</li>
+      <li><strong>Indexable homepage with snippets allowed (10).</strong> nosnippet or max-snippet:0 keeps your text out of Google's AI Overviews.</li>
+      <li><strong>Content without JavaScript (12).</strong> Most AI crawlers don't run JavaScript, so your text needs to be in the HTML.</li>
+      <li><strong>Structured data (12).</strong> Organization or Person schema with sameAs links says who you are. Article, Product, Service or FAQ schema says what the page is.</li>
+      <li><strong>Inner page sample (5).</strong> We pick a page from your sitemap and check it's indexable, has real text and carries schema.</li>
+      <li><strong>Sitemap (6), title and description (6), headings (4), canonical (4) and llms.txt (3).</strong> Smaller signals. llms.txt support is still limited, so it carries the least weight.</li>
+      <li><strong>Brand mentions and AI citations (8).</strong> No crawler can score this, so the automated maximum is 92. I review it by hand: what ChatGPT, Perplexity and Google's AI say when your buyers ask about your category.</li>
     </ul>
     <h2>What the score doesn't tell you</h2>
     <p>A high score means AI systems can reach and read your site. It doesn't mean they'll cite you. That depends on your content, your authority and how often other sites mention your brand. The tool only checks your homepage and the public files around it.</p>
@@ -189,8 +246,10 @@ const $=id=>document.getElementById(id);
 const form=$('aivForm'),input=$('aivUrl'),btn=$('aivBtn'),err=$('aivErr'),steps=$('aivSteps'),result=$('aivResult');
 let current=null,previous=null,timer=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const band=s=>s>=85?'Strong':s>=65?'Good, with gaps':s>=40?'Needs work':'At risk';
+const MAX=92;
+const band=s=>s>=MAX?'Technically perfect':s>=80?'Strong':s>=60?'Good, with gaps':s>=35?'Needs work':'At risk';
 const TOOL='https://stefantasevski.com/ai-visibility-tool/';
+const reviewHref=()=>'#audit';
 let unlocked=false;try{unlocked=localStorage.getItem('aivUnlocked')==='1'}catch(e){}
 
 function runSteps(){
@@ -217,10 +276,11 @@ function render(d){
   result.style.display='block';
   const num=$('aivNum');let n=0;const t0=performance.now();
   (function tick(t){const k=Math.min((t-t0)/1200,1);n=Math.round(d.score*(1-Math.pow(1-k,3)));num.textContent=n;if(k<1)requestAnimationFrame(tick)})(t0);
-  const arc=$('aivArc');arc.style.stroke=d.score>=65?'#c8f169':d.score>=40?'#f59e0b':'#ef4444';
+  const arc=$('aivArc');arc.style.stroke=d.score>=60?'#c8f169':d.score>=35?'#f59e0b':'#ef4444';
   requestAnimationFrame(()=>{arc.style.strokeDashoffset=578*(1-d.score/100)});
   $('aivBand').textContent=band(d.score);
   $('aivDomain').textContent=d.domain;
+  $('aivCap').innerHTML=d.score>=MAX?'You hit the automated maximum of 92. The last 8 points come from how AI answers actually talk about your brand.':'92 is the most an automated check can give. The last 8 points need a manual review.';
   const text=`I checked how visible ${d.domain} is to AI search (ChatGPT, Claude, Perplexity, Google AI). Score: ${d.score}/100. Check yours:`;
   $('aivShare').href='https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(TOOL);
   $('aivCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text+' '+TOOL);$('aivCopy').textContent='Copied'}catch(e){$('aivCopy').textContent='Copy failed'}setTimeout(()=>$('aivCopy').textContent='Copy result',1800)};
@@ -229,14 +289,16 @@ function render(d){
 
   const byId=Object.fromEntries(d.checks.map(c=>[c.id,c]));
   const top=d.fixes.slice(0,3).map(id=>byId[id]);
-  $('aivFixes').innerHTML=top.length?top.map((c,i)=>`<div class="aiv-fix"><span class="n">${i+1}</span><div><h4>${esc(c.label)} <span class="pts">+${Math.round(c.max-c.points)} pts</span></h4><p>${esc(c.fix)}</p></div></div>`).join(''):'<p class="aiv-allgood">Nothing major to fix. Your site is in good shape for AI crawlers. The next step is content and brand mentions.</p>';
-  $('aivBots').innerHTML=d.bots.map(b=>`<div class="aiv-bot${b.blocked?' blocked':''}"><b>${esc(b.bot)}</b>${esc(b.name)}${b.search?' · search':' · training'}<br><span class="st">${b.blocked?'Blocked':'Allowed'}</span></div>`).join('');
+  const manual=`<div class="aiv-fix"><span class="n" style="background:var(--ink);color:var(--accent)">+8</span><div><h4>Brand mentions & AI citations <span class="pts">+8 pts</span></h4><p>The part no crawler can check: whether ChatGPT, Perplexity and Google's AI mention you, cite your pages and describe you correctly. I review this by hand.</p><a class="btn aiv-review" href="${reviewHref(d)}">Unlock the last 8 points <svg><use href="#arr"/></svg></a></div></div>`;
+  $('aivFixes').innerHTML=(top.length?top.map((c,i)=>`<div class="aiv-fix"><span class="n">${i+1}</span><div><h4>${esc(c.label)} <span class="pts">+${Math.round(c.max-c.points)} pts</span></h4><p>${esc(c.fix)}</p></div></div>`).join(''):'<p class="aiv-allgood">Your technical setup is as good as this check can measure.</p>')+manual;
+  $('aivBots').innerHTML=d.bots.map(b=>`<div class="aiv-bot${b.blocked?' blocked':''}"><b>${esc(b.bot)}</b>${esc(b.name)}${b.search?' · search':' · training'}<br><span class="st">${b.blocked?'Blocked'+(b.via?' ('+b.via+')':''):'Allowed'}</span></div>`).join('');
   renderList();
 }
 function renderList(){
   const d=current;if(!d)return;
   const icon={pass:'✓',warn:'!',fail:'×'};
   $('aivList').innerHTML=d.checks.map(c=>`<div class="aiv-row ${c.status}${unlocked?'':' aiv-locked'}"><span class="ic">${icon[c.status]}</span><div><h4>${esc(c.label)}</h4><div class="d">${esc(c.detail)}</div>${c.fix?`<div class="f">${esc(c.fix)}</div>`:''}</div><span class="p">${c.points}/${c.max}</span></div>`).join('');
+  $('aivList').insertAdjacentHTML('beforeend',`<div class="aiv-row manual"><span class="ic">8</span><div><h4>Brand mentions & AI citations</h4><div class="md">Whether AI answers name you, cite your pages and describe you correctly for the questions your buyers ask. A crawler can't measure this, so I review it by hand.</div><a class="btn aiv-review" href="${reviewHref(d)}">Unlock with a manual review <svg><use href="#arr"/></svg></a></div><span class="p">0/8</span></div>`);
   $('aivGate').style.display=unlocked?'none':'block';
 }
 
@@ -253,6 +315,23 @@ $('aivLead').addEventListener('submit',async e=>{
     unlocked=true;try{localStorage.setItem('aivUnlocked','1')}catch(e){}
     renderList();
   }catch(e){le.textContent=e.message}
+});
+document.addEventListener('click',e=>{const a=e.target.closest('.aiv-review');if(!a)return;if(current)$('auWebsite').value=current.domain;$('auType').value='review';});
+document.querySelector('.aiv-hero-alt').addEventListener('click',()=>{const v=input.value.trim();if(v&&!$('auWebsite').value)$('auWebsite').value=v;$('auType').value='audit';});
+$('aivAudit').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,er=$('auErr'),b=$('auBtn');er.textContent='';
+  const data=Object.fromEntries(new FormData(f));
+  if(!data.name.trim()){er.textContent='Enter your name.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email.trim())){er.textContent='Enter a valid email address.';return}
+  if(!data.website.trim()){er.textContent='Enter your website.';return}
+  if(current&&data.website.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'').replace(/^www\./,'')===current.domain.replace(/^www\./,''))data.score=current.score;
+  b.disabled=true;
+  try{
+    const r=await fetch('/api/audit-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');
+    location.href='/thank-you/';
+  }catch(x){er.textContent=x.message;b.disabled=false}
 });
 const q=new URLSearchParams(location.search).get('d');
 if(q){input.value=q;check(q)}

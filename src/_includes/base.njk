@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ title }}{% if not homeTitle %} | {{ site.name }}{% endif %}</title>
 <meta name="description" content="{{ description or site.description }}">
+{% if noindex %}<meta name="robots" content="noindex, follow">{% endif %}
 <link rel="canonical" href="{{ page.url | absUrl(site.url) }}">
 <meta property="og:type" content="{{ ogType or 'website' }}">
 <meta property="og:title" content="{{ ogTitle or title }}">
