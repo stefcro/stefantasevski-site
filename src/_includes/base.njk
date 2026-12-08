@@ -25,7 +25,7 @@
 {% if tags and "posts" in tags %}<meta property="article:published_time" content="{{ page.date | isoDate }}">
 <meta property="article:author" content="Stefan Tasevski">{% endif %}
 {% set ogKindV = ogKind or ("post" if (tags and "posts" in tags) else "post") %}
-<meta name="x-og-card" content="{{ { kind: ogKindV, title: ogTitle or title, tags: tags, date: page.date, slug: page.fileSlug, readMins: (content | readingTime), image: image, metric: ogMetric, metricLabel: ogMetricLabel, kicker: ogKicker, bg: ogBg } | ogCardMeta }}">
+<meta name="x-og-card" content="{{ { kind: ogKindV, title: ogTitle or title, tags: tags, date: page.date, slug: page.fileSlug, readMins: (content | readingTime), image: image, metric: ogMetric, metricLabel: ogMetricLabel, kicker: ogKicker, bg: ogBg, byline: ogByline } | ogCardMeta }}">
 <link rel="alternate" type="application/rss+xml" title="{{ site.name }} | Blog" href="/feed.xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
@@ -53,6 +53,7 @@
       <li><a href="/#experience">Experience</a></li>
       <li><a href="/case-studies/">Case studies</a></li>
       <li><a href="/blog/">Blog</a></li>
+      <li><a href="/ai-visibility-tool/">AI check<sup>free</sup></a></li>
     </ul>
     <a href="mailto:{{ site.email }}" class="btn">Let’s talk <svg><use href="#arr"/></svg></a>
   </div>
@@ -75,6 +76,7 @@
       <a class="pill" href="mailto:{{ site.email }}"><svg><use href="#mail"/></svg>Email</a>
       <a class="pill" href="/case-studies/"><svg><use href="#doc"/></svg>Case studies</a>
       <a class="pill" href="/blog/"><svg><use href="#doc"/></svg>Blog</a>
+      <a class="pill" href="/ai-visibility-tool/"><svg><use href="#doc"/></svg>AI visibility check</a>
       <a class="pill" href="/feed.xml">RSS</a>
     </div>
     <p class="copy">© 2026 Stefan Tasevski · SEO & AEO Lead</p>

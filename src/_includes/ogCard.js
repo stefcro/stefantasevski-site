@@ -97,7 +97,7 @@ function caseCard(c) {
           h("div", { style: { display: "flex", maxWidth: 380, fontFamily: "Inter Tight", fontWeight: 500, fontSize: 30, lineHeight: 1.2, color: "#fff", paddingBottom: 8 } }, c.metricLabel || "")),
         h("div", { style: { display: "flex", maxWidth: 760, marginTop: 30, fontFamily: "Archivo", fontWeight: 800, fontSize: titleSize(c.title, [44, 40, 34, 30]), lineHeight: 1.1, letterSpacing: -0.5, color: "#e5e5e5" } }, c.title)),
       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
-        author("SEO & AEO case study", true),
+        author(c.byline || "SEO & AEO case study", true),
         domainTag(true))));
 }
 
