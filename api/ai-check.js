@@ -32,14 +32,14 @@ async function assertPublicHost(hostname) {
 }
 
 // Fetch with manual redirects (each hop re-checked), timeout and size cap.
-async function safeFetch(url, { hops = 4, timeout = 7000, ua = UA } = {}) {
+async function safeFetch(url, { hops = 4, timeout = 7000, ua = UA, accept } = {}) {
   let current = new URL(url);
   for (let i = 0; i <= hops; i++) {
     if (!/^https?:$/.test(current.protocol) || (current.port && !["80", "443"].includes(current.port))) throw new Error("Blocked URL");
     await assertPublicHost(current.hostname);
     const res = await fetch(current, {
       redirect: "manual",
-      headers: { "User-Agent": ua, Accept: "text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8" },
+      headers: { "User-Agent": ua, Accept: accept || "text/html,application/xhtml+xml,text/plain,application/xml;q=0.9,*/*;q=0.8" },
       signal: AbortSignal.timeout(timeout),
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {
@@ -132,9 +132,28 @@ const TRAINING_BOTS = [["GPTBot", "OpenAI training"], ["ClaudeBot", "Anthropic t
 const ENTITY_TYPES = ["Organization", "Corporation", "LocalBusiness", "Person", "WebSite", "Store", "OnlineStore", "ProfessionalService", "NewsMediaOrganization"];
 const CONTENT_TYPES = ["FAQPage", "Article", "BlogPosting", "NewsArticle", "Product", "BreadcrumbList", "Service", "HowTo", "Review", "AggregateRating", "Offer", "ItemList", "VideoObject", "Recipe", "Event", "SoftwareApplication"];
 
+const G = "https://developers.google.com/search/docs/";
+const META = {
+  crawlers: { cat: "access", goal: "Let AI search and classic search crawlers reach your pages.", resources: [["Google: robots.txt", G + "crawling-indexing/robots/intro"], ["OpenAI crawlers", "https://platform.openai.com/docs/bots"], ["Perplexity crawlers", "https://docs.perplexity.ai/guides/bots"]] },
+  firewall: { cat: "access", goal: "Make sure your CDN or firewall doesn't block AI bots that robots.txt allows.", resources: [["Cloudflare: bot settings", "https://developers.cloudflare.com/bots/"], ["OpenAI crawlers", "https://platform.openai.com/docs/bots"]] },
+  indexable: { cat: "access", goal: "Keep pages indexable and allow snippets, so Google can use them in AI Overviews and AI Mode.", resources: [["Google: robots meta tag", G + "crawling-indexing/robots-meta-tag"], ["Google: AI features and your site", G + "appearance/ai-features"]] },
+  "html-content": { cat: "read", goal: "Serve your main content in the HTML, so crawlers that don't run JavaScript can read it.", resources: [["Google: JavaScript SEO basics", G + "crawling-indexing/javascript/javascript-seo-basics"]] },
+  headings: { cat: "read", goal: "Structure pages with one clear H1 and descriptive H2s.", resources: [["Google: SEO starter guide", G + "fundamentals/seo-starter-guide"]] },
+  meta: { cat: "read", goal: "Write a title and description that say what you do and for whom.", resources: [["Google: title links", G + "appearance/title-link"], ["Google: snippets", G + "appearance/snippet"]] },
+  markdown: { cat: "read", goal: "Offer a clean Markdown version of pages to AI agents that ask for it.", resources: [["llms.txt proposal (Markdown pages)", "https://llmstxt.org/"]] },
+  schema: { cat: "entity", goal: "Describe who you are and what each page is with schema.org JSON-LD.", resources: [["Google: structured data intro", G + "appearance/structured-data/intro-structured-data"], ["schema.org: Organization", "https://schema.org/Organization"]] },
+  inner: { cat: "entity", goal: "Make inner pages as crawlable and well marked up as the homepage.", resources: [["Google: structured data intro", G + "appearance/structured-data/intro-structured-data"], ["Google: JavaScript SEO basics", G + "crawling-indexing/javascript/javascript-seo-basics"]] },
+  canonical: { cat: "entity", goal: "Tell crawlers which URL is the preferred version of each page.", resources: [["Google: canonical URLs", G + "crawling-indexing/consolidate-duplicate-urls"]] },
+  sitemap: { cat: "discover", goal: "List your pages in an XML sitemap that crawlers can find.", resources: [["Google: sitemaps", G + "crawling-indexing/sitemaps/overview"]] },
+  llms: { cat: "discover", goal: "Give AI tools a short Markdown summary of your site and key pages.", resources: [["llmstxt.org", "https://llmstxt.org/"]] },
+  signals: { cat: "discover", goal: "State in robots.txt how your content may be used for search, AI answers and AI training.", resources: [["Content Signals", "https://contentsignals.org/"]] },
+};
+export const CATEGORIES = { access: "Crawl access", read: "Readability", entity: "Entity & schema", discover: "Discovery" };
+
 function check(id, label, max, points, detail, fix) {
   const p = Math.max(0, Math.min(max, Math.round(points * 10) / 10));
-  return { id, label, max, points: p, status: p >= max ? "pass" : p > 0 ? "warn" : "fail", detail, fix: p >= max ? null : fix };
+  const m = META[id] || {};
+  return { id, label, max, points: p, status: p >= max ? "pass" : p > 0 ? "warn" : "fail", detail, fix: p >= max ? null : fix, cat: m.cat, goal: m.goal, resources: m.resources || [] };
 }
 
 async function analyse(input) {
@@ -163,6 +182,7 @@ async function analyse(input) {
     tryFetch(`${origin}/llms.txt`, { timeout: 5000 }),
     ...BOT_UAS.map(([, ua]) => tryFetch(`${origin}/`, { timeout: 5000, ua, hops: 2 })),
   ]);
+  const mdRes = await tryFetch(`${origin}/`, { timeout: 5000, accept: "text/markdown, text/html;q=0.5" });
   const robotsOk = robotsRes && robotsRes.status === 200 && !/^\s*</.test(robotsRes.text);
   const robots = parseRobots(robotsOk ? robotsRes.text : "");
 
@@ -170,13 +190,19 @@ async function analyse(input) {
   let smRes = await tryFetch(sitemapUrl, { timeout: 5000 });
   const sitemapOk = smRes && smRes.status === 200 && /<(urlset|sitemapindex)\b/i.test(smRes.text);
   // Sample one inner page from the sitemap (follow one level of sitemap index)
-  let innerUrl = null;
+  let innerUrl = null, pageCount = null;
   if (sitemapOk) {
     const locs = (text) => [...text.matchAll(/<loc>\s*(?:<!\[CDATA\[)?\s*([^<\]\s]+)/gi)].map((m) => decode(m[1]));
     let urls = locs(smRes.text);
     if (/<sitemapindex\b/i.test(smRes.text) && urls.length) {
-      const child = await tryFetch(urls.find((u) => !/image|video|news/i.test(u)) || urls[0], { timeout: 5000 });
-      urls = child && child.status === 200 ? locs(child.text) : [];
+      const children = urls.filter((u) => !/image|video|news/i.test(u));
+      const pick = (children.length ? children : urls).slice(0, 6);
+      const got = await Promise.all(pick.map((u) => tryFetch(u, { timeout: 4500 })));
+      const lists = got.map((c) => (c && c.status === 200 ? locs(c.text) : null));
+      urls = lists.flat().filter(Boolean);
+      pageCount = { count: urls.length, atLeast: children.length > pick.length || lists.some((l) => l === null) || got.some((c) => c && c.text.length >= MAX_BYTES - 1000) };
+    } else {
+      pageCount = { count: urls.length, atLeast: smRes.text.length >= MAX_BYTES - 1000 };
     }
     const sameHost = (u) => { try { const x = new URL(u); return x.hostname.replace(/^www\./, "") === finalUrl.hostname.replace(/^www\./, "") && x.pathname.length > 1; } catch { return false; } };
     innerUrl = urls.find(sameHost) || null;
@@ -191,9 +217,9 @@ async function analyse(input) {
   const blockedSearch = SEARCH_BOTS.filter(([b]) => robotsOk && botBlocked(robots, b));
   const blockedTrain = TRAINING_BOTS.filter(([b]) => robotsOk && botBlocked(robots, b));
   const robotsDown = robotsRes && robotsRes.status >= 500;
-  let crawlPts = 20 - blockedSearch.length * 3 - blockedTrain.length * 1.25;
+  let crawlPts = 19 - blockedSearch.length * 3 - blockedTrain.length * 1;
   if (robotsDown) crawlPts = 0;
-  checks.push(check("crawlers", "AI and search crawlers allowed in robots.txt", 20, crawlPts,
+  checks.push(check("crawlers", "AI and search crawlers allowed in robots.txt", 19, crawlPts,
     robotsDown ? `robots.txt returns an error (${robotsRes.status}), so crawlers may treat the whole site as blocked.`
       : !robotsOk ? "No robots.txt found, so all crawlers are allowed by default."
       : blockedSearch.length + blockedTrain.length === 0 ? "All 9 crawlers we check for can reach your homepage."
@@ -261,7 +287,7 @@ async function analyse(input) {
     "Your inner pages matter as much as the homepage. Make sure pages in your sitemap are indexable, have real text in the HTML and carry schema."));
 
   // 7. Sitemap (6)
-  checks.push(check("sitemap", "XML sitemap", 6, sitemapOk ? (robots.sitemaps.length ? 6 : 4) : 0,
+  checks.push(check("sitemap", "XML sitemap", 5, sitemapOk ? (robots.sitemaps.length ? 5 : 3) : 0,
     sitemapOk ? (robots.sitemaps.length ? "Sitemap found and listed in robots.txt." : "Sitemap found at /sitemap.xml, but not listed in robots.txt.") : "No XML sitemap found.",
     sitemapOk ? "Add a Sitemap: line to robots.txt so every crawler finds it." : "Publish an XML sitemap and reference it in robots.txt."));
 
@@ -270,13 +296,13 @@ async function analyse(input) {
   const descTag = findMeta(html, "name", "description");
   const desc = descTag ? (attr(descTag, "content") || "").trim() : "";
   const titleOk = title.length >= 10 && title.length <= 65, descOk = desc.length >= 50 && desc.length <= 170;
-  checks.push(check("meta", "Title and meta description", 6, (titleOk ? 3 : title ? 1 : 0) + (descOk ? 3 : desc ? 1 : 0),
+  checks.push(check("meta", "Title and meta description", 5, (titleOk ? 3 : title ? 1 : 0) + (descOk ? 2 : desc ? 1 : 0),
     `Title: ${title ? `${title.length} characters` : "missing"}. Description: ${desc ? `${desc.length} characters` : "missing"}.`,
     "Keep the title around 10–65 characters and the description around 50–170, both saying clearly what you do and for whom."));
 
   // 9. Headings (4)
   const h1 = (html.match(/<h1\b/gi) || []).length, h2 = (html.match(/<h2\b/gi) || []).length;
-  checks.push(check("headings", "Heading structure", 4, (h1 === 1 ? 2 : h1 > 1 ? 1 : 0) + (h2 >= 2 ? 2 : h2 ? 1 : 0),
+  checks.push(check("headings", "Heading structure", 3, (h1 === 1 ? 2 : h1 > 1 ? 1 : 0) + (h2 >= 2 ? 1 : 0),
     `${h1} H1 and ${h2} H2 heading${h2 === 1 ? "" : "s"} on the homepage.`,
     "Use one H1 that names what you do, and H2s for each section. Clear headings make it easier for AI to pull answers from a page."));
 
@@ -295,11 +321,34 @@ async function analyse(input) {
     llmsOk ? "Found /llms.txt in Markdown format." : "No valid /llms.txt found (it should be Markdown starting with a # title).",
     "Add a short /llms.txt in Markdown: who you are, what you offer and links to your key pages. Support is still limited, but it's cheap to add."));
 
+  // 12. Content Signals in robots.txt (2)
+  const sigLine = robotsOk ? (robotsRes.text.match(/^\s*content-signal\s*:\s*(.+)$/im) || [])[1] : null;
+  const sig = Object.fromEntries((sigLine || "").split(",").map((x) => x.trim().toLowerCase().split("=").map((y) => y.trim())).filter((a) => a.length === 2));
+  const sigBlocksAnswers = sig["ai-input"] === "no" || sig.search === "no";
+  checks.push(check("signals", "Content Signals in robots.txt", 2, sigLine ? (sigBlocksAnswers ? 1 : 2) : 0,
+    sigLine ? `Found: Content-Signal: ${sigLine.trim()}.` : "No Content-Signal line in robots.txt.",
+    sigBlocksAnswers ? "Your signals say no to search or AI input, which asks AI tools not to use your pages in answers. Set search=yes and ai-input=yes unless that's intended."
+      : "Add a line like 'Content-Signal: search=yes, ai-input=yes, ai-train=no' under User-agent: * in robots.txt. It tells AI companies how they may use your content. Support is new, so treat it as a bonus."));
+
+  // 13. Markdown for agents (2)
+  const mdType = mdRes ? (mdRes.headers.get("content-type") || "") : "";
+  const mdServed = mdRes && mdRes.status === 200 && /text\/(markdown|x-markdown)/i.test(mdType);
+  const mdAlt = /<link\b[^>]*rel\s*=\s*["']?alternate[^>]*type\s*=\s*["']?text\/markdown/i.test(html) || /<link\b[^>]*type\s*=\s*["']?text\/markdown[^>]*rel\s*=\s*["']?alternate/i.test(html);
+  checks.push(check("markdown", "Markdown version for AI agents", 2, mdServed ? 2 : mdAlt ? 1 : 0,
+    mdServed ? "Your server returns Markdown when an agent asks for it." : mdAlt ? "Your page links to a Markdown version, but the server doesn't return Markdown on request." : "No Markdown version offered to AI agents.",
+    "Serve a Markdown version of pages when a request sends 'Accept: text/markdown' (some CDNs, including Cloudflare, can do this for you), or link one with <link rel=\"alternate\" type=\"text/markdown\">. Early standard, so it carries little weight."));
+
   const bots = [...SEARCH_BOTS, ...TRAINING_BOTS].map(([b, name]) => ({ bot: b, name, search: SEARCH_BOTS.some(([s]) => s === b),
     blocked: robotsDown || (robotsOk && botBlocked(robots, b)) || fwBlocked.includes(b), via: fwBlocked.includes(b) ? "firewall" : (robotsOk && botBlocked(robots, b)) ? "robots.txt" : null }));
   const score = Math.round(checks.reduce((s, c) => s + c.points, 0));
   const fixes = checks.filter((c) => c.fix).sort((a, b) => (b.max - b.points) - (a.max - a.points)).map((c) => c.id);
-  return { domain: finalUrl.hostname, url: finalUrl.toString(), score, maxAuto: MAX_AUTO, checks, fixes, bots, checkedAt: new Date().toISOString() };
+  const categories = Object.entries(CATEGORIES).map(([id, label]) => {
+    const cs = checks.filter((c) => c.cat === id);
+    const pts = cs.reduce((a, c) => a + c.points, 0), max = cs.reduce((a, c) => a + c.max, 0);
+    return { id, label, points: Math.round(pts * 10) / 10, max, pct: max ? Math.round((pts / max) * 100) : 0 };
+  });
+  const pagesChecked = inner ? 2 : 1;
+  return { domain: finalUrl.hostname, url: finalUrl.toString(), score, maxAuto: MAX_AUTO, checks, fixes, bots, categories, pageCount, pagesChecked, checkedAt: new Date().toISOString() };
 }
 
 export default async function handler(req, res) {
@@ -311,7 +360,7 @@ export default async function handler(req, res) {
     const country = req.headers["x-vercel-ip-country"] || "unknown";
     await Promise.all([notify({
       subject: `AI check: ${result.domain} scored ${result.score}/100 (max ${MAX_AUTO})`,
-      rows: [["Domain", result.domain], ["Score", `${result.score}/100`], ["Country", country], ["Top fix", (result.checks.find((c) => c.id === result.fixes[0]) || {}).label || "none"], ["Time", result.checkedAt], ["Re-run", `https://stefantasevski.com/ai-visibility-tool/?d=${encodeURIComponent(result.domain)}`]],
+      rows: [["Domain", result.domain], ["Score", `${result.score}/100`], ["Country", country], ["Top fix", (result.checks.find((c) => c.id === result.fixes[0]) || {}).label || "none"], ["Pages in sitemap", result.pageCount ? `${result.pageCount.count}${result.pageCount.atLeast ? "+" : ""}` : "no sitemap"], ["Checks not passed", String(result.checks.filter((c) => c.status !== "pass").length)], ["Time", result.checkedAt], ["Re-run", `https://stefantasevski.com/ai-visibility-tool/?d=${encodeURIComponent(result.domain)}`]],
     }), pipeline([
       ["LPUSH", "ai:checks", JSON.stringify({ domain: result.domain, score: result.score, country: req.headers["x-vercel-ip-country"] || null, ts: result.checkedAt })],
       ["LTRIM", "ai:checks", "0", "9999"],
