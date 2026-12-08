@@ -3,8 +3,14 @@
 // (KV_REST_API_URL / KV_REST_API_TOKEN) or Upstash's own names.
 import crypto from "node:crypto";
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Finds the REST URL/token whatever prefix the integration used (KV_, STORAGE_, custom...).
+function findEnv(suffix, preferred) {
+  for (const k of preferred) if (process.env[k]) return process.env[k];
+  const k = Object.keys(process.env).find((n) => n.endsWith(suffix) && !n.includes("READ_ONLY"));
+  return k ? process.env[k] : undefined;
+}
+const URL_ = findEnv("_REST_API_URL", ["KV_REST_API_URL", "STORAGE_REST_API_URL", "UPSTASH_REDIS_REST_URL"]) || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = findEnv("_REST_API_TOKEN", ["KV_REST_API_TOKEN", "STORAGE_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]) || process.env.UPSTASH_REDIS_REST_TOKEN;
 
 export const storeEnabled = Boolean(URL_ && TOKEN);
 
