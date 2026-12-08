@@ -3,6 +3,7 @@
 import dns from "node:dns/promises";
 import net from "node:net";
 import { pipeline, rateLimited } from "./_lib/store.js";
+import { notify } from "./_lib/notify.js";
 
 const UA = "Mozilla/5.0 (compatible; AIVisibilityCheck/1.0)";
 const MAX_BYTES = 1_500_000;
@@ -252,11 +253,15 @@ export default async function handler(req, res) {
   if (await rateLimited(req, "check", 12, 60)) return res.status(429).json({ error: "Too many checks in a short time. Try again in a minute." });
   try {
     const result = await analyse(req.query.url);
-    await pipeline([
+    const country = req.headers["x-vercel-ip-country"] || "unknown";
+    await Promise.all([notify({
+      subject: `AI check: ${result.domain} scored ${result.score}/100`,
+      rows: [["Domain", result.domain], ["Score", `${result.score}/100`], ["Country", country], ["Top fix", (result.checks.find((c) => c.id === result.fixes[0]) || {}).label || "none"], ["Time", result.checkedAt], ["Re-run", `https://stefantasevski.com/ai-visibility-tool/?d=${encodeURIComponent(result.domain)}`]],
+    }), pipeline([
       ["LPUSH", "ai:checks", JSON.stringify({ domain: result.domain, score: result.score, country: req.headers["x-vercel-ip-country"] || null, ts: result.checkedAt })],
       ["LTRIM", "ai:checks", "0", "9999"],
       ["ZINCRBY", "ai:domains", "1", result.domain],
-    ]);
+    ])]);
     return res.status(200).json(result);
   } catch (e) {
     return res.status(400).json({ error: e && e.message && e.message.length < 140 ? e.message : "Something went wrong checking that site." });
