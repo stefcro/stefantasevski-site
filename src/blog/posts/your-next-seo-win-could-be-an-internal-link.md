@@ -124,6 +124,8 @@ Here are a few examples:
 
 These are illustrative connections. The destination must actually deliver what the linked words promise.
 
+Sites that publish both guides and tools have an easy version of this. A personal finance site like [Finance Gate](https://financegate.io/) can link from a budgeting article to its income tax calculator, right where the reader wants to run their own numbers.
+
 ## Write Anchor Text That Sets an Honest Expectation
 
 Anchor text is the clickable wording of a link.
