@@ -1,7 +1,7 @@
 ---
 title: "Why Does ChatGPT Cite So Many Small Listicle Sites? I Checked 260 Cited Pages"
 description: "I pulled the pages ChatGPT uses for 'best X' software questions from Ahrefs. 45% were listicles, and in B2B software, sites with almost no Google traffic got 29% of the listicle citations."
-date: 2026-12-18
+date: 2026-12-22
 tags: ["AEO", "Content Strategy", "Research"]
 ogTitle: "Why ChatGPT loves small listicle sites"
 ogKicker: "Original data · 260 cited pages"
