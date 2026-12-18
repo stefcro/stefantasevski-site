@@ -5,6 +5,7 @@ date: 2026-12-18
 tags: ["AEO", "Content Strategy", "Research"]
 ogTitle: "Why ChatGPT loves small listicle sites"
 ogKicker: "Original data · 260 cited pages"
+image: /assets/blog/listicles-ai/cover-listicles-ai.webp
 draft: false
 ---
 
@@ -35,6 +36,10 @@ This is a snapshot of one platform and five niches, not a full census. The full 
 ## Result 1: almost half the pages were listicles
 
 116 of the 260 pages (45%) were "best X" listicles, close to the 43.8% Ahrefs found. Vendor sites were 25% of pages, and directory listings like G2 category pages only 2%.
+
+<figure class="tool-shot"><img src="/assets/blog/listicles-ai/listicle-site-map.webp" alt="Bubble map of 69 listicle sites ChatGPT used across CRM, project management, email marketing, accounting and VPN. Each bubble is a site placed by Domain Rating and sized by ChatGPT citations. B2B categories have many small low-DR sites with under 1,000 Google visits, while VPN is dominated by a few large DR 80+ publishers" width="1600" height="1000" loading="lazy"><figcaption>Every listicle site in the sample. Green bubbles get fewer than 1,000 Google visits a month. Hollow ones were pulled up but never cited.</figcaption></figure>
+
+The map shows the whole picture at once. In the four B2B categories, listicle sites are spread from DR 0 to DR 90+, with a cluster of tiny sites at the bottom. VPN looks completely different: a handful of big publishers at the top take almost everything.
 
 Listicles got 36% of all citations. Vendor sites got 61%, but most of those are the product links ChatGPT adds next to each brand it recommends ("Visit Zoho CRM", "Explore HubSpot"). The listicles are where ChatGPT does its research. The vendor links are where it sends people after.
 
