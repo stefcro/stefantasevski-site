@@ -39,7 +39,7 @@ I want to know which pages attracted attention, whether the visitors came from r
 
 A potential customer comparing your services and an automated system retrieving a page can represent very different kinds of activity.
 
-Treating every increase as a win can lead you to invest in the wrong things (the same applies to your own money, where tools like [Finance Gate](https://financegate.io/) help you check the numbers before you commit). Treating every decline as a failure can lead you to interrupt something that is working.
+Treating every increase as a win can lead you to invest in the wrong things. Treating every decline as a failure can lead you to interrupt something that is working.
 
 This is why filtering belongs in the decision-making process.
 
