@@ -5,6 +5,7 @@ date: 2026-12-17
 tags: ["AEO", "Link Building", "Research"]
 ogTitle: "Do nofollow links help AI visibility?"
 ogKicker: "Original data · 82 brands"
+image: /assets/blog/nofollow-ai/cover-nofollow-ai.webp
 draft: false
 ---
 
