@@ -110,7 +110,7 @@ function homeCard(c) {
     h("div", { style: { position: "absolute", right: -80, top: -120, width: 620, height: 620, borderRadius: 310, background: LIME, opacity: 0.55 } }),
     h("img", { src: portrait, width: 560, height: 505, style: { position: "absolute", right: 0, bottom: 0, width: 560, height: 505 } }),
     h("div", { style: { position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", width: 700, height: H, padding: "60px 0 56px 64px" } },
-      pill("SEO Lead at Socially Powerful", false),
+      pill("SEO / GEO Lead at Socially Powerful", false),
       h("div", { style: { display: "flex", flexDirection: "column" } },
         h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 96, lineHeight: 0.9, letterSpacing: -3, color: INK } }, "Stefan"),
         h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 96, lineHeight: 0.9, letterSpacing: -3, color: INK } }, "Tasevski"),
