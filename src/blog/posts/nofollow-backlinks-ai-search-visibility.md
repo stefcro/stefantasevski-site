@@ -2,7 +2,7 @@
 title: "Do Nofollow Backlinks Influence AI Search Visibility? I Checked 82 Brands"
 description: "I pulled link data and AI citations for 82 SaaS brands from Ahrefs. Nofollow links track AI citations as closely as followed links, but once you control for size the effect disappears."
 date: 2026-12-17
-tags: ["AEO", "Link Building", "Research"]
+tags: ["GEO", "Link Building", "Research"]
 ogTitle: "Do nofollow links help AI visibility?"
 ogKicker: "Original data · 82 brands"
 image: /assets/blog/nofollow-ai/cover-nofollow-ai.webp

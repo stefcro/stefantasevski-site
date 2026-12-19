@@ -10,7 +10,7 @@
 title: "Your post title (keep it under 60 characters)"
 description: "One or two sentences. Used as the meta description and in Google results (aim for ~150 characters)."
 date: 2026-11-05
-tags: ["AEO", "Technical SEO"]
+tags: ["GEO", "Technical SEO"]
 draft: true
 ---
 
