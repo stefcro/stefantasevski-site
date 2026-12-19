@@ -77,7 +77,7 @@ function postCard(c) {
     h("div", { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", width: 680, padding: "60px 56px 56px" } },
       pill(tag ? `Blog · ${tag}` : "Blog", true),
       h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: titleSize(c.title, [72, 62, 52, 44]), lineHeight: 1.02, letterSpacing: -1.5, color: "#fff" } }, c.title),
-      author(sub || "SEO & AEO", true)),
+      author(sub || "SEO & GEO", true)),
     h("div", { style: { display: "flex", position: "relative", width: 520, height: H } },
       h("img", { src: art, width: 560, height: 630, style: { position: "absolute", left: 0, top: 0, width: 560, height: 630, objectFit: "cover" } }),
       h("div", { style: { position: "absolute", left: 0, top: 0, width: 200, height: H, background: `linear-gradient(90deg, ${BG_DARK}, rgba(11,11,12,0))` } }),
@@ -97,7 +97,7 @@ function caseCard(c) {
           h("div", { style: { display: "flex", maxWidth: 380, fontFamily: "Inter Tight", fontWeight: 500, fontSize: 30, lineHeight: 1.2, color: "#fff", paddingBottom: 8 } }, c.metricLabel || "")),
         h("div", { style: { display: "flex", maxWidth: 760, marginTop: 30, fontFamily: "Archivo", fontWeight: 800, fontSize: titleSize(c.title, [44, 40, 34, 30]), lineHeight: 1.1, letterSpacing: -0.5, color: "#e5e5e5" } }, c.title)),
       h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } },
-        author(c.byline || "SEO & AEO case study", true),
+        author(c.byline || "SEO & GEO case study", true),
         domainTag(true))));
 }
 
@@ -114,7 +114,7 @@ function homeCard(c) {
       h("div", { style: { display: "flex", flexDirection: "column" } },
         h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 96, lineHeight: 0.9, letterSpacing: -3, color: INK } }, "Stefan"),
         h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 96, lineHeight: 0.9, letterSpacing: -3, color: INK } }, "Tasevski"),
-        h("div", { style: { display: "flex", marginTop: 22, fontFamily: "Inter Tight", fontWeight: 600, fontSize: 34, color: INK } }, c.headline || "SEO & AEO Expert for B2B & eCom")),
+        h("div", { style: { display: "flex", marginTop: 22, fontFamily: "Inter Tight", fontWeight: 600, fontSize: 34, color: INK } }, c.headline || "SEO & GEO Expert for B2B & eCom")),
       h("div", { style: { display: "flex", gap: 12 } },
         chip("10+ yrs", "organic growth", true), chip("298", "top-3 rankings, one client"), chip("50+", "SEO projects"))));
 }
@@ -125,7 +125,7 @@ function hubCard(c) {
     h("div", { style: { display: "flex", flexDirection: "column", justifyContent: "space-between", width: 640, padding: "60px 0 56px 64px" } },
       pill("Blog", true),
       h("div", { style: { display: "flex", flexDirection: "column" } },
-        h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 84, lineHeight: 0.92, letterSpacing: -3, color: "#fff" } }, "SEO & AEO,"),
+        h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 84, lineHeight: 0.92, letterSpacing: -3, color: "#fff" } }, "SEO & GEO,"),
         h("div", { style: { display: "flex", fontFamily: "Archivo", fontWeight: 900, fontSize: 84, lineHeight: 0.92, letterSpacing: -3, color: LIME } }, "from the field."),
         h("div", { style: { display: "flex", marginTop: 24, fontFamily: "Inter Tight", fontWeight: 400, fontSize: 28, color: "#bdbdbd", maxWidth: 520 } }, "What actually moves rankings, AI citations and revenue.")),
       author(DOMAIN + "/blog", true)),
