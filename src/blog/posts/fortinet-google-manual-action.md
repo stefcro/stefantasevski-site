@@ -2,7 +2,7 @@
 title: "A $130 Billion Company Just Got Hit by Google. Here's What Went Wrong"
 description: "Fortinet reportedly got a Google manual action after scaling glossary pages, self-ranking lists and machine-translated folders. What happened and what I take from it."
 date: 2026-12-07
-tags: ["Google Penalties", "AEO", "Content Strategy"]
+tags: ["Google Penalties", "GEO", "Content Strategy"]
 draft: false
 ---
 

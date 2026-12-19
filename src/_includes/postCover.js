@@ -1,7 +1,7 @@
 // Generates an abstract SVG cover for a blog post, seeded by its slug so every
 // post gets its own artwork. The motif follows the post's tags:
 //   Search Console / Analytics / traffic -> line chart with a spike
-//   AEO / AI                             -> connected entity graph
+//   GEO / AI                             -> connected entity graph
 //   anything else                        -> layered waves
 // Set `image:` in a post's front matter to use a real photo instead.
 
@@ -21,7 +21,7 @@ function motif(tags = []) {
   const t = tags.join(" ").toLowerCase();
   if (/(internal link|linking|site architecture)/.test(t)) return "links";
   if (/(search console|analytics|traffic|reporting|click)/.test(t)) return "chart";
-  if (/(aeo|ai|llm|entity)/.test(t)) return "graph";
+  if (/(aeo|geo|ai|llm|entity)/.test(t)) return "graph";
   return "waves";
 }
 
