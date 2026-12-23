@@ -6,6 +6,9 @@ tags: ["GEO", "Link Building", "Research"]
 ogTitle: "Do nofollow links help AI visibility?"
 ogKicker: "Original data · 82 brands"
 image: /assets/blog/nofollow-ai/cover-nofollow-ai.webp
+researchMetric: "0.89"
+researchMetricLabel: "correlation between organic traffic and AI citations. Nofollow links added nothing once size was controlled"
+researchSample: "82 SaaS brands · 4 AI platforms"
 draft: false
 ---
 

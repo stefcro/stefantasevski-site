@@ -1,0 +1,13 @@
+<div class="svc-grid">
+  {% for post in collections.posts %}{% if "Research" in post.data.tags %}
+  <a class="svc-study" href="{{ post.url }}">
+    <span class="k">Study · {{ post.date | readableDate }}</span>
+    <span class="m">{{ post.data.researchMetric }}</span>
+    <span class="ml">{{ post.data.researchMetricLabel }}</span>
+    <h3>{{ post.data.title }}</h3>
+    <p>{{ post.data.description }}</p>
+    <div class="meta"><span>{{ post.data.researchSample }}</span><span>Ahrefs data</span>{% if post.data.researchDataset %}<span>Dataset included</span>{% endif %}</div>
+    <span class="go">Read the study <svg><use href="#arr"/></svg></span>
+  </a>
+  {% endif %}{% endfor %}
+</div>

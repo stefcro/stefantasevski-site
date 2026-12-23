@@ -1,0 +1,78 @@
+---
+layout: base.njk
+title: "AI SEO Consultant for B2B & eCommerce Brands"
+description: "AI SEO and GEO consulting from Stefan Tasevski. I help B2B and eCommerce brands get cited in ChatGPT, Perplexity and Google AI Overviews, and keep growing in Google."
+permalink: /ai-seo-consultant/
+ogKind: case
+ogTitle: "AI SEO consultant for B2B & eCom"
+ogKicker: "AI SEO · GEO consulting"
+ogByline: "SEO & GEO Lead"
+ogMetric: "Free"
+ogMetricLabel: "AI SEO roadmap: where your brand shows up in ChatGPT, Perplexity and Google AI"
+ctaTitle: "Want your brand in AI answers?"
+---
+<section class="svc">
+  <header class="svc-hero">
+    <a href="/" class="mono post-crumb">/AI SEO consultant</a>
+    <h1>AI SEO consultant for <span class="hl">B2B and eCommerce</span> brands</h1>
+    <p class="lead">I help brands get named and cited when buyers ask ChatGPT, Perplexity and Google’s AI what to buy, while keeping the Google traffic you already have. 10+ years in SEO, now focused on GEO (generative engine optimization).</p>
+    <div class="cta">
+      <a href="#roadmap" class="btn">Get my free AI SEO roadmap <svg><use href="#arr"/></svg></a>
+      <a href="/research/" class="btn ghost">See my research</a>
+    </div>
+    <p class="proof">SEO / GEO Lead at Socially Powerful · Original AI search research · Free <a href="/ai-visibility-tool/" style="text-decoration:underline">AI visibility checker</a></p>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b>3×</b><span>organic impressions, 6K → 18K; daily clicks 90 → 300</span></div>
+    <div class="stat"><b>+180%</b><span>organic inbound leads from link building, PR & technical SEO</span></div>
+    <div class="stat"><b>+65%</b><span>qualified B2B leads in 12 months</span></div>
+    <div class="stat"><b>#1</b><span>for “tyres online”, a high-intent eCommerce head term</span></div>
+  </div>
+
+  <div class="svc-block">
+    <h2 class="svc-h2">What AI SEO consulting covers</h2>
+    <p class="svc-intro">AI search tools run their own web searches, read a handful of pages and write an answer. My job is to make sure your brand is in the pages they read and in the answer they write.</p>
+    <div class="svc-grid">
+      <div class="svc-card"><span class="n">01</span><h3>AI visibility audit</h3><p>I run the questions your buyers ask through ChatGPT, Perplexity and Google AI Overviews and record who gets named, which pages get cited and where you’re missing. That becomes the baseline we track.</p></div>
+      <div class="svc-card"><span class="n">02</span><h3>Technical SEO for AI crawlers</h3><p>Robots.txt and firewall rules for AI bots, content that can be read without JavaScript, schema that tells AI who you are, sitemaps, canonicals and llms.txt. My free <a href="/ai-visibility-tool/">AI visibility checker</a> covers the basics.</p></div>
+      <div class="svc-card"><span class="n">03</span><h3>Content AI wants to cite</h3><p>Pages that answer the question in the first lines, honest comparison and “best X” pages, and specific, up-to-date facts. In my <a href="/blog/why-chatgpt-cites-listicle-sites/">listicle study</a>, 45% of the pages ChatGPT used for “best X” questions were listicles.</p></div>
+      <div class="svc-card"><span class="n">04</span><h3>Mentions and links</h3><p>Getting onto the lists and sources AI already cites for your category, plus digital PR and link building. In my <a href="/blog/nofollow-backlinks-ai-search-visibility/">study of 82 brands</a>, organic traffic predicted AI citations better than any link count.</p></div>
+    </div>
+  </div>
+
+  <div class="svc-block">
+    <h2 class="svc-h2">How we work</h2>
+    <ol class="svc-steps">
+      <li><h3>Free roadmap</h3><p>You send your site and main competitors. I send a short plan with the fixes I’d make first.</p></li>
+      <li><h3>Audit</h3><p>A full AI visibility and technical SEO audit, with every fix ranked by impact.</p></li>
+      <li><h3>Fix and build</h3><p>I work with your content and dev teams on the fixes, new pages and outreach.</p></li>
+      <li><h3>Track</h3><p>A monthly report on AI citations, brand mentions and Google traffic, so you see what moved.</p></li>
+    </ol>
+  </div>
+
+  <div class="svc-block">
+    <h2 class="svc-h2">Why work with me</h2>
+    <div class="svc-grid three">
+      <div class="svc-card"><h3>10+ years of SEO results</h3><p>#1 for “tyres online” in 3 months, +180% organic inbound leads and 298 top-3 rankings for an eCommerce brand. See the <a href="/case-studies/">case studies</a>.</p></div>
+      <div class="svc-card"><h3>I run my own AI search research</h3><p>I pull data from Ahrefs on how AI search picks its sources and publish it with the method. My advice comes from that data.</p></div>
+      <div class="svc-card"><h3>Used to working with developers</h3><p>I’ve worked with dev teams on website migrations, and grew HUEMOR’s own site with 80+ high-authority backlinks and +37% traffic to key pages.</p></div>
+    </div>
+  </div>
+
+  <div class="svc-block">
+    <h2 class="svc-h2">Research behind the work</h2>
+    <p class="svc-intro">Original studies on what gets brands cited in AI answers. <a href="/research/" style="text-decoration:underline">All research</a></p>
+    {% include "studyCards.njk" %}
+  </div>
+
+  {% include "roadmapForm.njk" %}
+
+  <div class="svc-block" id="faq">
+    <h2 class="svc-h2">AI SEO consulting FAQ</h2>
+    <div class="svc-faq">
+      {% for item in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ item[0] }}</summary><p>{{ item[1] | safe }}</p></details>
+      {% endfor %}
+    </div>
+  </div>
+</section>

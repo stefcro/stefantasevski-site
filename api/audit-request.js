@@ -1,8 +1,8 @@
-// Technical SEO audit / AI visibility review request from the tool page form.
+// Lead form: audit / AI visibility review (tool page), free AI SEO roadmap and consulting requests (AI SEO pages).
 import { pipeline, rateLimited } from "./_lib/store.js";
 import { notify } from "./_lib/notify.js";
 
-const TYPES = { audit: "Technical SEO audit", review: "AI visibility review (last 8 points)", both: "Both" };
+const TYPES = { audit: "Technical SEO audit", review: "AI visibility review (last 8 points)", both: "Both", roadmap: "Free AI SEO Roadmap", consulting: "AI SEO consulting" };
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   const lead = { name, email, website, type, message, score, country: req.headers["x-vercel-ip-country"] || null, ts: new Date().toISOString() };
   const [mailed, saved] = await Promise.all([
     notify({
-      subject: `🔥 Audit request: ${website} (${TYPES[type]})`,
+      subject: `🔥 ${type === "roadmap" ? "Roadmap request" : type === "consulting" ? "Consulting enquiry" : "Audit request"}: ${website} (${TYPES[type]})`,
       rows: [["Name", name], ["Email", email], ["Website", website], ["Wants", TYPES[type]], ["Tool score", score === null ? "not checked" : `${score}/100`], ["Message", message || "none"], ["Country", lead.country || "unknown"], ["Time", lead.ts]],
       replyTo: email,
     }),

@@ -1,0 +1,44 @@
+---
+layout: base.njk
+title: "Free AI SEO Roadmap: Where Does Your Brand Show Up in AI Search?"
+description: "Get a free AI SEO roadmap: how ChatGPT, Perplexity and Google's AI answer your buyers' questions, where you and your competitors show up, and what to fix first."
+permalink: /ai-seo-roadmap/
+ogKind: case
+ogTitle: "Get your free AI SEO roadmap"
+ogKicker: "Free AI SEO roadmap"
+ogByline: "SEO & GEO Lead"
+ogMetric: "Free"
+ogMetricLabel: "Where your brand shows up in ChatGPT, Perplexity and Google AI, and what to fix first"
+ctaTitle: "Prefer to talk first?"
+---
+<section class="svc">
+  <header class="svc-hero">
+    <a href="/ai-seo-consultant/" class="mono post-crumb">/AI SEO consultant</a>
+    <h1>Get your free <span class="hl">AI SEO roadmap</span></h1>
+    <p class="lead">Find out what ChatGPT, Perplexity and Google’s AI say when your buyers ask about your category, and what I’d fix first to get your brand into those answers.</p>
+    <div class="cta">
+      <a href="#roadmap" class="btn">Request my roadmap <svg><use href="#arr"/></svg></a>
+      <a href="/ai-seo-consultant/" class="btn ghost">About my AI SEO consulting</a>
+    </div>
+  </header>
+
+  <div class="svc-block" style="padding-top:0">
+    <h2 class="svc-h2">What you get</h2>
+    <div class="svc-grid three">
+      <div class="svc-card"><span class="n">01</span><h3>Where you show up</h3><p>Your brand against your competitors across real buyer questions in ChatGPT, Perplexity and Google AI Overviews, and which pages those answers cite.</p></div>
+      <div class="svc-card"><span class="n">02</span><h3>What’s blocking you</h3><p>AI crawler access, JavaScript rendering, schema and the other technical checks that decide whether AI can read your site at all.</p></div>
+      <div class="svc-card"><span class="n">03</span><h3>What to do first</h3><p>A short, ordered list of fixes with the reason for each. You can do them yourself, with your team, or with me.</p></div>
+    </div>
+  </div>
+
+  {% include "roadmapForm.njk" %}
+
+  <div class="svc-block" id="faq">
+    <h2 class="svc-h2">Questions about the roadmap</h2>
+    <div class="svc-faq">
+      {% for item in faq %}<details{% if loop.first %} open{% endif %}><summary>{{ item[0] }}</summary><p>{{ item[1] | safe }}</p></details>
+      {% endfor %}
+    </div>
+    <p class="svc-note">Built on my own research into how AI search picks its sources. <a href="/research/">See the studies</a>.</p>
+  </div>
+</section>

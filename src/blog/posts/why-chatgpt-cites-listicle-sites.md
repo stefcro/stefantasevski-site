@@ -6,6 +6,10 @@ tags: ["GEO", "Content Strategy", "Research"]
 ogTitle: "Why ChatGPT loves small listicle sites"
 ogKicker: "Original data · 260 cited pages"
 image: /assets/blog/listicles-ai/cover-listicles-ai.webp
+researchMetric: "45%"
+researchMetricLabel: "of the pages ChatGPT used for “best X” software questions were listicles"
+researchSample: "260 cited pages · 5 niches · ChatGPT"
+researchDataset: /assets/blog/listicles-ai/listicle-ai-dataset.csv
 draft: false
 ---
 

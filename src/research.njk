@@ -1,0 +1,43 @@
+---
+layout: base.njk
+title: "AI SEO Research: Original Studies on AI Search Citations"
+description: "Original AI SEO studies by Stefan Tasevski on how ChatGPT, Perplexity and Google AI Overviews choose their sources, with the method, limits and data."
+permalink: /research/
+ogKind: hub
+ogTitle: "AI SEO research & studies"
+ctaTitle: "Want this applied to your brand?"
+---
+<section class="sec" style="padding-top:40px">
+  <div class="sec-head rv">
+    <div class="wmk">Data</div>
+    <h1 class="sec-title">/Research</h1>
+    <p class="sec-sub">Original studies on how AI search engines choose their sources. Each one uses Ahrefs data, with the method and limits written up, and the dataset where I can share it.</p>
+  </div>
+
+  <div class="svc">
+    {% include "studyCards.njk" %}
+
+    <div class="svc-block">
+      <h2 class="svc-h2">What the research shows so far</h2>
+      <div class="svc-grid">
+        <div class="svc-card"><h3>Listicles feed ChatGPT’s answers</h3><p>45% of the 260 pages ChatGPT used for “best X” software questions were listicles. <a href="/blog/why-chatgpt-cites-listicle-sites/">Listicle study</a></p></div>
+        <div class="svc-card"><h3>Small sites get in, but only in some niches</h3><p>In B2B software, sites with under 1,000 Google visits a month got 29% of listicle citations. In VPN, 93% went to DR 80+ publishers.</p></div>
+        <div class="svc-card"><h3>Search visibility predicts AI citations</h3><p>Across 82 SaaS brands, organic traffic correlated with AI citations at 0.89, the strongest single predictor I tested. <a href="/blog/nofollow-backlinks-ai-search-visibility/">Nofollow study</a></p></div>
+        <div class="svc-card"><h3>Nofollow links add nothing on their own</h3><p>Nofollow and followed links both correlated at 0.82, but once I controlled for size, a brand’s nofollow share had no relationship with citations (ρ = −0.10).</p></div>
+      </div>
+    </div>
+
+    <div class="svc-block">
+      <h2 class="svc-h2">How I run these studies</h2>
+      <div class="svc-card" style="margin-top:24px;max-width:860px">
+        <ul>
+          <li><strong>Data:</strong> Ahrefs Brand Radar for AI citations, and Ahrefs Site Explorer for Domain Rating, links and estimated Google traffic.</li>
+          <li><strong>Platforms:</strong> ChatGPT, Google AI Overviews, Google AI Mode and Perplexity, depending on the study.</li>
+          <li><strong>Stats:</strong> Spearman correlations, plus regression where I need to separate overlapping factors like links and traffic.</li>
+          <li><strong>Limits:</strong> each study is a snapshot of one moment and a sample of prompts, and I say so in the write-up.</li>
+        </ul>
+      </div>
+      <p class="svc-note">Want to know where your brand stands? <a href="/ai-seo-roadmap/">Get a free AI SEO roadmap</a> or read about my <a href="/ai-seo-consultant/">AI SEO consulting</a>.</p>
+    </div>
+  </div>
+</section>

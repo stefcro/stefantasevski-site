@@ -1,0 +1,44 @@
+<div class="aiv-audit" id="roadmap">
+  <div class="aiv-audit-copy">
+    <span class="aiv-kicker"><b>Free</b> AI SEO roadmap</span>
+    <h2>{{ formTitle or "Get your free AI SEO roadmap" }}</h2>
+    <p>I check how ChatGPT, Perplexity and Google's AI answer the questions your buyers ask, see where your brand shows up and where competitors do, and run the technical checks that decide whether AI can read your site.</p>
+    <p>You get a short plan by email with the fixes I'd make first, in order. No call needed.</p>
+  </div>
+  <form id="rmForm" class="aiv-audit-form" novalidate>
+    <label>Name<input name="name" autocomplete="name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>Website<input name="website" inputmode="url" placeholder="yourwebsite.com" required></label>
+    <label>What do you need?
+      <select name="type">
+        <option value="roadmap">Free AI SEO roadmap</option>
+        <option value="consulting">AI SEO consulting</option>
+        <option value="audit">Technical SEO audit</option>
+      </select>
+    </label>
+    <label class="full"><span>Who are your buyers and main competitors? <span class="opt">(optional)</span></span><textarea name="message" rows="3" maxlength="2000" placeholder="e.g. B2B SaaS for accountants in the UK, competing with X and Y"></textarea></label>
+    <input type="text" name="company_url" tabindex="-1" autocomplete="off" class="aiv-hp" aria-hidden="true">
+    <div class="full aiv-audit-foot">
+      <button class="btn" type="submit" id="rmBtn">Get my free roadmap <svg><use href="#arr"/></svg></button>
+      <span class="aiv-err" id="rmErr" role="alert"></span>
+    </div>
+    <p class="full aiv-note">I only use your details to reply to this request.</p>
+  </form>
+</div>
+<script>
+document.getElementById('rmForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,er=document.getElementById('rmErr'),b=document.getElementById('rmBtn');er.textContent='';
+  const data=Object.fromEntries(new FormData(f));
+  if(!data.name.trim()){er.textContent='Enter your name.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email.trim())){er.textContent='Enter a valid email address.';return}
+  if(!data.website.trim()){er.textContent='Enter your website.';return}
+  b.disabled=true;
+  try{
+    const r=await fetch('/api/audit-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');
+    if(window.gtag)gtag('event','generate_lead',{form:'ai_seo_roadmap',lead_type:data.type});
+    location.href='/thank-you/';
+  }catch(x){er.textContent=x.message;b.disabled=false}
+});
+</script>
