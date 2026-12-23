@@ -1,13 +1,13 @@
-<div class="svc-grid">
+<div class="svc-grid study-grid">
   {% for post in collections.posts %}{% if "Research" in post.data.tags %}
   <a class="svc-study" href="{{ post.url }}">
-    <span class="k">Study · {{ post.date | readableDate }}</span>
-    <span class="m">{{ post.data.researchMetric }}</span>
-    <span class="ml">{{ post.data.researchMetricLabel }}</span>
-    <h3>{{ post.data.title }}</h3>
-    <p>{{ post.data.description }}</p>
-    <div class="meta"><span>{{ post.data.researchSample }}</span><span>Ahrefs data</span>{% if post.data.researchDataset %}<span>Dataset included</span>{% endif %}</div>
-    <span class="go">Read the study <svg><use href="#arr"/></svg></span>
+    <div class="st-cover">{% if post.data.image %}<img src="{{ post.data.image }}" alt="" width="1600" height="686" loading="lazy">{% endif %}<span class="st-date">Study · {{ post.date | readableDate }}</span></div>
+    <div class="st-body">
+      <div class="st-metric"><span class="m">{{ post.data.researchMetric }}</span><span class="ml">{{ post.data.researchMetricLabel }}</span></div>
+      <h3>{{ post.data.title }}</h3>
+      <div class="meta"><span>{{ post.data.researchSample }}</span><span>Ahrefs data</span>{% if post.data.researchDataset %}<span>Dataset included</span>{% endif %}</div>
+      <span class="go">Read the study <span class="go-ic"><svg width="14" height="14"><use href="#arr"/></svg></span></span>
+    </div>
   </a>
   {% endif %}{% endfor %}
 </div>
